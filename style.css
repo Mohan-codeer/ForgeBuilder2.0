@@ -43,3 +43,15 @@ aside.hide{display:none}
 #code{flex:1;margin:0;padding:14px;overflow:auto;font:12px/1.5 'JetBrains Mono',monospace;background:#0a0b0f;white-space:pre}
 .mfoot{display:flex;gap:8px;padding:10px;justify-content:flex-end}
 @media(max-width:900px){aside{width:220px}#right{width:240px}}
+#tb{position:fixed;z-index:500;display:flex;gap:2px;align-items:center;background:var(--u-a);border-radius:6px 6px 0 0;padding:2px;font-size:12px}
+#tb[hidden],#ctx[hidden]{display:none}
+#tb span{padding:0 8px;color:#fff}
+#tb button{padding:2px 8px;font-size:12px;background:#0003;border:0;color:#fff}
+#ctx{position:fixed;z-index:900;display:flex;flex-direction:column;min-width:170px;background:var(--u-p);border:1px solid var(--u-b);border-radius:8px;padding:4px;box-shadow:0 12px 30px #000a}
+#ctx button{text-align:left;border:0;background:transparent}
+#ctx button:hover{background:var(--u-a)}
+.site:not(.pv) input,.site:not(.pv) textarea,.site:not(.pv) button,.site:not(.pv) summary{pointer-events:none}
+.site:not(.pv) .modal{position:static;display:block;background:none;padding:0 8%}
+.site:not(.pv) .modal-box{max-width:none}
+.site a,.site img{-webkit-user-drag:none}
+.site .faqi{border:var(--bw) solid var(--bd);border-radius:var(--rad);padding:16px;margin-bottom:12px;background:var(--card)}
