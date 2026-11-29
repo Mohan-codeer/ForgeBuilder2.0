@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forge Builder 2.0</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c5cff'/%3E%3Cpath d='M6 14h20v3h-4l-2 4v3h-8v-3l-2-4H6z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#7c5cff"/><path d="M6 15h20v3h-4l-2 4v3h-8v-3l-2-4H6z" fill="#fff"/><path d="M22 4l1.2 3.3 3.3 1.2-3.3 1.2L22 13l-1.2-3.3-3.3-1.2 3.3-1.2z" fill="#ffd36e"/><path d="M5 5h5v5H5z" fill="none" stroke="#fff" stroke-width="1.2" opacity=".6"/></svg>
+    <b>Forge Builder 2.0</b>
+  </div>
+  <button data-ui="left" title="Toggle left panel">Library</button>
+  <div class="grp" id="vps">
+    <button data-vp="desktop" class="on">Desktop</button><button data-vp="tablet">Tablet</button><button data-vp="mobile">Mobile</button>
+  </div>
+  <button id="undo">Undo</button><button id="redo">Redo</button>
+  <button id="prev">Preview</button>
+  <select id="tpl" aria-label="Starter template"><option value="">Template...</option><option value="blank">Blank canvas</option><option value="saas">SaaS landing</option><option value="portfolio">Creative portfolio</option><option value="local">Local business</option><option value="launch">Product launch</option></select>
+  <span class="sp"></span>
+  <button id="reset">New project</button>
+  <button class="pri" id="export">Export code</button>
+  <button data-ui="right" title="Toggle inspector">Inspector</button>
+</header>
+<main class="app" id="app">
+  <aside id="left">
+    <div class="tabs" id="ltabs"><button data-t="blocks" class="on">Blocks</button><button data-t="pages">Pages</button><button data-t="theme">Theme</button></div>
+    <div class="body" id="lbody"></div>
+  </aside>
+  <section id="stage"><div class="site" id="site"></div></section>
+  <aside id="right">
+    <div class="tabs" id="rtabs"><button data-t="style" class="on">Style</button><button data-t="inter">Interact</button><button data-t="anim">Animate</button><button data-t="content">Content</button></div>
+    <div class="body" id="rbody"></div>
+  </aside>
+</main>
+<div id="modal" hidden>
+  <div class="mbox">
+    <div class="tabs" id="mtabs"></div>
+    <pre id="code"></pre>
+    <div class="mfoot"><button id="copy">Copy code</button><button class="pri" id="zip">Download .ZIP</button><button id="close">Close</button></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
