@@ -74,7 +74,7 @@ const T = {
   button: (b, a, f) => `<div ${a('btnrow', 1)}><a class="btn btn-${b.p.v}${hc(b)}" href="${esc(b.p.href)}"${f('label')}>${esc(b.p.label)}</a></div>`,
   faq: (b, a) => `<section ${a('faq')}>${b.p.items.split('\n').filter(Boolean).map(l => { const [q, r] = l.split('|'); return `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`; }).join('')}</section>`,
   pricing: (b, a) => `<section ${a('cols c3', 1)}>${b.p.items.split('\n').filter(Boolean).map(l => { const [n, pr, ft] = l.split('|'); return `<div class="card${hc(b)}"><h3>${esc(n)}</h3><p class="price">${esc(pr)}</p><ul>${(ft || '').split(',').map(x => `<li>${esc(x.trim())}</li>`).join('')}</ul><a class="btn btn-primary" href="#">Choose plan</a></div>`; }).join('')}</section>`,
-  form: (b, a, f) => `<section ${a('contact')}><form data-form novalidate><h2${f('text')}>${esc(b.p.text)}</h2><input name="name" placeholder="Name" aria-label="Name" required><input type="email" name="email" placeholder="Email" aria-label="Email" required><textarea name="message" rows="4" placeholder="Message" aria-label="Message" required></textarea><button class="btn btn-primary" type="submit"${f('label')}>${esc(b.p.label)}</button></form></section>`,
+  form: (b, a, f) => `<section ${a('contact')}><form data-form novalidate><h2${f('text')}>${esc(b.p.text)}</h2><input name="name" placeholder="Name" aria-label="Name" required><input type="email" name="email" placeholder="Email" aria-label="Email" required><textarea name="message" rows="4" placeholder="Message" aria-label="Message" required></textarea><button class="btn btn-primary" type="submit">${esc(b.p.label)}</button></form></section>`,
   modal: (b, a, f) => `<div ${a('btnrow', 1)}><a class="btn btn-primary${hc(b)}" href="#" data-act="modal" data-val="m-${b.id}"${f('label')}>${esc(b.p.label)}</a><div class="modal" id="m-${b.id}"><div class="modal-box"><h3>${esc(b.p.text)}</h3><p>${esc(b.p.sub)}</p><a class="btn btn-ghost" href="#" data-act="close">Close</a></div></div></div>`
 };
 const RB = (b, m) => T[b.type](b, (c, n) => at(b, c, m, n), k => m === true ? ` data-f="${k}" contenteditable="true" spellcheck="false"` : '');
@@ -320,7 +320,7 @@ function insp() {
 }
 function setPath(path, v) {
   const [r, k] = path.split('.'), b = findB(sel);
-  if (r === 'sc') S.sc[k] = v; else if (r === 'S') S[k] = v; else if (b) { const o = b[r]; if (v === '' || v == null) delete o[k]; else o[k] = v; if (r === 'p' && v === '' && k !== 'text') o[k] = ''; }
+  if (r === 'sc') S.sc[k] = v; else if (r === 'S') S[k] = v; else if (b) { const o = b[r]; if (r !== 'p' && (v === '' || v == null)) delete o[k]; else o[k] = v; }
 }
 
 /* ---------- events ---------- */
@@ -337,7 +337,9 @@ document.addEventListener('change', e => {
   if (!t.dataset.n) return;
   commit(); if (t.tagName === 'SELECT' || t.dataset.n.startsWith('S.')) { if (t.dataset.n.startsWith('S.')) leftUI(); insp(); }
 });
-document.addEventListener('focusout', e => { const t = e.target, f = t.dataset && t.dataset.f; if (!f) return; const b = findB(t.closest('[data-bid]').dataset.bid); const v = t.textContent; if (b && b.p[f] !== v) { b.p[f] = v; commit(); renderAll(); } });
+document.addEventListener('focusout', e => { const t = e.target, f = t.dataset && t.dataset.f; if (!f) return; const b = findB(t.closest('[data-bid]').dataset.bid); const v = t.textContent; if (b && b.p[f] !== v) { b.p[f] = v; commit(); const i = $('#rbody [data-n="p.' + f + '"]'); if (i) i.value = v; } });
+document.addEventListener('keydown', e => { if (e.target.dataset && e.target.dataset.f && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }, true);
+document.addEventListener('paste', e => { if (e.target.dataset && e.target.dataset.f) { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\s+/g, ' ')); } });
 document.addEventListener('click', e => {
   const q = (s) => e.target.closest(s);
   let x;
