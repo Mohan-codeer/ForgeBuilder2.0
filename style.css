@@ -55,3 +55,6 @@ aside.hide{display:none}
 .site:not(.pv) .modal-box{max-width:none}
 .site a,.site img{-webkit-user-drag:none}
 .site .faqi{border:var(--bw) solid var(--bd);border-radius:var(--rad);padding:16px;margin-bottom:12px;background:var(--card)}
+#err{position:fixed;left:0;right:0;bottom:0;z-index:2000;background:#b00020;color:#fff;padding:8px 12px;font:12px monospace}
+#ver{color:var(--u-m);margin-left:6px}
+.item{border:1px solid var(--u-b);border-radius:6px;padding:8px;margin-bottom:8px}
