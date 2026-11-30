@@ -1,4 +1,5 @@
 'use strict';
+addEventListener('error', e => { let b = document.getElementById('err'); if (!b) { b = document.createElement('div'); b.id = 'err'; document.body.appendChild(b); } b.textContent = 'Script error: ' + e.message + ' (line ' + e.lineno + ')'; });
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const uid = () => Math.random().toString(36).slice(2, 8);
@@ -40,7 +41,7 @@ const TPL = {
 const SH = { none: 'none', soft: '0 8px 24px rgba(0,0,0,.18)', hard: '6px 6px 0 #000', glow: '0 0 24px var(--ac)' };
 const EASE = { 'ease-out': 'ease-out', spring: 'cubic-bezier(.34,1.56,.64,1)', 'ease-in-out': 'ease-in-out', linear: 'linear' };
 
-let S, sel = null, hist = [], hi = -1, VP = 'desktop', PREV = false, LT = 'blocks', RT = 'style', MT = 'index.html', FILES = {};
+let S, sel = null, hist = [], hi = -1, VP = 'desktop', PREV = false, LT = 'blocks', RT = 'content', MT = 'index.html', FILES = {};
 const blankState = () => ({ pages: [{ id: uid(), name: 'index', blocks: [] }], cur: 0, theme: 'obsidian', hf: 'Space Grotesk', bf: 'Inter', sc: { smooth: 1, sticky: 1, parallax: 0, prog: 0 } });
 const mk = (type, o = {}) => ({ id: uid(), type, p: { ...JSON.parse(JSON.stringify(D[type][1])), ...o }, s: {}, a: {} });
 const slug = n => (n || 'page').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page';
@@ -288,6 +289,11 @@ function fld(n, l, t, v, o = []) {
   if (t === 'range') return `<label>${l}<input type="range" ${a} min="${o[0]}" max="${o[1]}" step="${o[2] || 1}" value="${v ?? o[0]}"></label>`;
   return `<label>${l}<input type="${t}" ${a} value="${esc(v ?? (t === 'color' ? '#000000' : ''))}"></label>`;
 }
+const IL = { faq: ['Question', 'Answer'], pricing: ['Plan', 'Price', 'Features (comma separated)'] };
+function itemsUI(b) {
+  const lab = IL[b.type] || ['Title', 'Description'];
+  return '<h4>Items</h4>' + lines(b).map(([l, i]) => '<div class="item">' + lab.map((n, fi) => fld(`it.${i}.${fi}`, n, 'text', l.split('|')[fi] || '')).join('') + '</div>').join('') + '<div class="row"><button data-bm="ai">Add item</button><button data-bm="ri">Remove last item</button></div>';
+}
 function insp() {
   $$('#rtabs button').forEach(b => b.classList.toggle('on', b.dataset.t === RT));
   const el = $('#rbody'), b = findB(sel);
@@ -306,8 +312,8 @@ function insp() {
     fld('a.dur', 'Duration (ms)', 'range', a.dur, [100, 2000, 50]) + fld('a.dl', 'Delay (ms)', 'range', a.dl, [0, 2000, 50]) + fld('a.thr', 'Trigger threshold', 'range', a.thr, [0, 1, .05]) + fld('a.ease', 'Easing', 'select', a.ease || 'ease-out', Object.keys(EASE)) + fld('a.once', 'Animate once', 'check', a.once !== 0) + '<h4>Page scroll settings</h4>' + gl;
   else {
     h = '';
-    if ('text' in p) h += fld('p.text', 'Text', 'text', p.text); if ('sub' in p) h += fld('p.sub', 'Subtext', 'text', p.sub); if ('label' in p) h += fld('p.label', 'Label', 'text', p.label); if ('href' in p) h += fld('p.href', 'Link', 'text', p.href);
-    if ('items' in p) h += fld('p.items', 'Items (one per line, fields split by |)', 'area', p.items);
+    if ('text' in p) h += fld('p.text', 'Text', ['text', 'quote'].includes(b.type) ? 'area' : 'text', p.text); if ('sub' in p) h += fld('p.sub', 'Subtext', 'area', p.sub); if ('label' in p) h += fld('p.label', 'Label', 'text', p.label); if ('href' in p) h += fld('p.href', 'Link', 'text', p.href);
+    if ('items' in p) h += itemsUI(b);
     if ('src' in p) h += fld('p.src', b.type === 'image' ? 'Image URL' : 'Source URL', 'text', p.src.startsWith('data:') ? '' : p.src) + (b.type === 'image' || b.type === 'hero' ? '<label>Upload image<input type="file" accept="image/*" id="up"></label>' : '');
     if (b.type === 'hero') h += fld('p.v', 'Variant', 'select', p.v, ['center', 'split', 'grad', 'video']);
     if (b.type === 'button') h += fld('p.v', 'Style', 'select', p.v, ['primary', 'secondary', 'ghost', 'gradient', 'pill']);
@@ -328,6 +334,7 @@ function setPath(path, v) {
 /* ---------- events ---------- */
 document.addEventListener('input', e => {
   const t = e.target, n = t.dataset.n; if (!n) return;
+  if (n.startsWith('it.')) { const [, li, fi] = n.split('.'), b = findB(sel), L = b.p.items.split('\n'), parts = (L[+li] || '').split('|'); parts[+fi] = t.value.replace(/[|\n]/g, ' '); L[+li] = parts.join('|'); b.p.items = L.join('\n'); render(); return; }
   let v = t.dataset.t === 'check' ? (t.checked ? 1 : 0) : t.dataset.t === 'range' ? +t.value : t.value;
   if (n === 'a.once') v = t.checked ? 1 : 0;
   if (n === 'p.n' || n === 'p.lvl') v = +v;
@@ -347,7 +354,7 @@ document.addEventListener('focusout', e => {
   if (t.dataset.li !== undefined) {
     const L = b.p.items.split('\n'), n = +t.dataset.li, parts = (L[n] || '').split('|'), fi = +t.dataset.fi, c = v.replace(/\|/g, ' ');
     if (t.dataset.k !== undefined) { const f = (parts[fi] || '').split(','); f[+t.dataset.k] = c.replace(/,/g, ' '); parts[fi] = f.join(','); } else parts[fi] = c;
-    const nv = parts.join('|'); if (nv === L[n]) return; L[n] = nv; b.p.items = L.join('\n'); commit(); const i = $('#rbody [data-n="p.items"]'); if (i) i.value = b.p.items; return;
+    const nv = parts.join('|'); if (nv === L[n]) return; L[n] = nv; b.p.items = L.join('\n'); commit(); const inp = $('#rbody [data-n="it.' + n + '.' + fi + '"]'); if (inp) inp.value = parts[fi]; return;
   }
   const f = t.dataset.f; if (b.p[f] !== v) { b.p[f] = v; commit(); const i = $('#rbody [data-n="p.' + f + '"]'); if (i) i.value = v; }
 });
@@ -370,6 +377,7 @@ document.addEventListener('click', e => {
     const bl = cur().blocks, i = bl.findIndex(b => b.id === sel), m = x.dataset.bm; if (i < 0) return;
     if (m === 'edit') { const el = $(`#site [data-bid="${sel}"]`), t = el && (el.matches('[data-f],[data-li],[data-pn]') ? el : el.querySelector('[data-f],[data-li],[data-pn]')); if (t) { t.focus(); const r = document.createRange(); r.selectNodeContents(t); const g = getSelection(); g.removeAllRanges(); g.addRange(r); } else { RT = 'content'; insp(); } return; }
     if (m === 'ren') { const n = prompt('Block name (used as HTML id)', bl[i].p.id || ''); if (n !== null) { bl[i].p.id = n.trim() ? slug(n) : ''; commit(); renderAll(); } return; }
+    if (m === 'ai' || m === 'ri') { const b = bl[i], L = b.p.items.split('\n').filter(l => l.trim()); if (m === 'ai') L.push(b.type === 'faq' ? 'New question|Answer' : b.type === 'pricing' ? 'Plan|$0|Feature' : 'New item|Description'); else L.pop(); b.p.items = L.join('\n'); commit(); return renderAll(); }
     if (m === 'x') { bl.splice(i, 1); sel = null; } else if (m === 'd') { const c = JSON.parse(JSON.stringify(bl[i])); c.id = uid(); bl.splice(i + 1, 0, c); sel = c.id; }
     else if (m === 'clr') bl[i].s = {};
     else if (m === 'top' || m === 'bot') { const [b] = bl.splice(i, 1); m === 'top' ? bl.unshift(b) : bl.push(b); }
@@ -426,7 +434,7 @@ function tb() {
 $('#site').addEventListener('mousedown', e => { if (!PREV) selectFrom(e.target); }, true);
 $('#stage').addEventListener('mousedown', e => { if (e.target.id === 'stage') selectFrom(e.target); });
 $('#stage').addEventListener('scroll', tb); addEventListener('resize', tb);
-document.addEventListener('contextmenu', e => {
+window.addEventListener('contextmenu', e => {
   if (e.target.closest('input,textarea,select')) return;
   const inSite = e.target.closest('#site'); if (inSite && PREV) return;
   e.preventDefault(); const c = $('#ctx');
@@ -434,7 +442,7 @@ document.addEventListener('contextmenu', e => {
   selectFrom(e.target); if (!sel) { c.hidden = true; return; }
   c.innerHTML = [['edit', 'Edit text'], ['ren', 'Rename (HTML id)'], ['d', 'Duplicate'], ['-1', 'Move up'], ['1', 'Move down'], ['top', 'Bring to top'], ['bot', 'Send to bottom'], ['x', 'Delete']].map(([k, l]) => `<button data-bm="${k}">${l}</button>`).join('');
   c.hidden = false; c.style.left = Math.min(e.clientX, innerWidth - 190) + 'px'; c.style.top = Math.min(e.clientY, innerHeight - 320) + 'px';
-});
+}, true);
 
 /* ---------- boot ---------- */
 try { S = JSON.parse(localStorage.getItem('forge2')); } catch (e) { S = null; }
